@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMR</title>
+  <link rel="icon" type="image/jpeg" href="logo-a.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            paper: '#F7F6F2',
+            surface: '#FFFFFF',
+            ink: '#111111',
+            muted: '#666666',
+            line: '#E2E0D8',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #F7F6F2;
+      color: #111111;
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, h4, .font-display, button {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .drawer-backdrop {
+      background-color: rgba(17, 17, 17, 0.45);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ink selection:text-paper">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-8">
+        <a href="#top" onclick="navigateHome(event)" class="flex items-center gap-2.5 text-ink">
+          <img src="logo-a.jpg" alt="AMR" class="w-8 h-8 object-contain bg-black" />
+          <span class="font-display font-bold tracking-tight text-lg uppercase">AMR</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-6 text-xs uppercase tracking-widest text-muted">
+          <a href="#shop" onclick="navigateHome(event, 'shop')" class="hover:text-ink transition-colors">Shop</a>
+          <a href="#fw26" onclick="navigateHome(event, 'fw26')" class="hover:text-ink transition-colors">FW26</a>
+          <a href="#join" onclick="navigateHome(event, 'join')" class="hover:text-ink transition-colors">Join Us</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="copyLinkBtn" type="button" onclick="copyCurrentViewLink()" class="hidden sm:inline-flex items-center px-3 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
+          Copy Link
+        </button>
+        <button id="openBagBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest font-medium bg-ink text-paper hover:bg-neutral-800 transition-colors">
+          <span>Bag</span>
+          <span id="bagCount" class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 text-[11px] bg-paper text-ink rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Storefront View -->
+    <div id="storefrontView">
+      <!-- Shop Section (First on Front Page) -->
+      <section id="shop" class="pt-10 pb-16 border-b border-line">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight uppercase">Shop</h1>
+
+          <div class="flex flex-wrap items-center gap-2" id="categoryFilters">
+            <button data-category="all" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-ink bg-ink text-paper transition-colors">All</button>
+            <button data-category="tops" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Tops</button>
+            <button data-category="bottoms" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Bottoms</button>
+            <button data-category="headwear" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Headwear</button>
+          </div>
+        </div>
+
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </section>
+
+      <!-- FW26 Lookbook Section -->
+      <section id="fw26" class="py-16 border-b border-line">
+        <div class="mb-8">
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight uppercase">FW26</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-surface border border-line overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Heavyweight Tee" class="w-full aspect-[4/5] object-cover" />
+          </div>
+          <div class="bg-surface border border-line overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Utility Bottoms" class="w-full aspect-[4/5] object-cover" />
+          </div>
+          <div class="bg-surface border border-line overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Zip Hoodie" class="w-full aspect-[4/5] object-cover" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Join Us Section -->
+      <section id="join" class="py-16">
+        <div class="max-w-xl">
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight uppercase mb-4">Join Us</h2>
+          <form id="joinForm" class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="joinEmail"
+              type="email"
+              required
+              placeholder="Email address"
+              class="flex-1 px-4 py-3 text-sm bg-surface border border-line text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+            />
+            <button type="submit" class="px-6 py-3 text-xs uppercase tracking-widest font-medium bg-ink text-paper hover:bg-neutral-800 transition-colors">
+              Join Us
+            </button>
+          </form>
+          <p id="joinStatus" class="mt-3 text-xs text-muted hidden"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Individual Product Page View -->
+    <section id="productPageView" class="hidden py-10">
+      <div class="flex items-center justify-between gap-4 mb-8">
+        <button type="button" onclick="navigateHome(event, 'shop')" class="px-4 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
+          Back to Shop
+        </button>
+        <button type="button" onclick="copyCurrentViewLink()" class="px-4 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
+          Copy Product Link
+        </button>
+      </div>
+
+      <div id="productDetailContent" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line bg-paper">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <img src="logo-a.jpg" alt="AMR" class="w-6 h-6 object-contain bg-black" />
+        <span class="font-display font-semibold text-xs uppercase tracking-widest">AMR</span>
+      </div>
+      <p class="text-xs text-muted">&copy; <span id="yearSpan"></span> AMR</p>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Bag Drawer -->
+  <div id="bagDrawer" class="fixed inset-0 z-50 hidden">
+    <div id="bagBackdrop" class="fixed inset-0 drawer-backdrop"></div>
+    <aside class="fixed right-0 top-0 h-full w-full max-w-md bg-surface border-l border-line flex flex-col justify-between z-10">
+      <div class="p-6 border-b border-line flex items-center justify-between">
+        <h2 class="text-lg font-semibold uppercase tracking-tight">Bag</h2>
+        <button id="closeBagBtn" type="button" class="px-3 py-1.5 text-xs uppercase tracking-widest border border-line hover:border-ink transition-colors">
+          Close
+        </button>
+      </div>
+
+      <div id="bagItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+      <div id="bagCheckoutPanel" class="p-6 border-t border-line bg-paper space-y-4">
+        <div class="flex items-center justify-between text-sm font-medium">
+          <span class="uppercase tracking-widest text-xs text-muted">Subtotal</span>
+          <span id="bagSubtotal" class="font-display text-base font-semibold">$0.00</span>
+        </div>
+
+        <form id="checkoutForm" class="space-y-3">
+          <input
+            id="customerName"
+            type="text"
+            required
+            placeholder="Full name"
+            class="w-full px-3.5 py-2.5 text-sm bg-surface border border-line text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+          />
+          <input
+            id="customerEmail"
+            type="email"
+            required
+            placeholder="Email address"
+            class="w-full px-3.5 py-2.5 text-sm bg-surface border border-line text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+          />
+          <button id="checkoutSubmitBtn" type="submit" class="w-full py-3 text-xs uppercase tracking-widest font-medium bg-ink text-paper hover:bg-neutral-800 transition-colors">
+            Proceed to Checkout
+          </button>
+        </form>
+        <p id="checkoutMessage" class="text-xs text-ink hidden"></p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzQz5aLek_osiRMLKowXI-xQAM7C9QcAC29huNXYL_VZ0Vh1tAaCT2vQBnXZv8rrW-RGA/exec';
+
+    const FALLBACK_PRODUCTS = [
+      {
+        id: 'amr-001',
+        name: 'Heavyweight Boxy Tee',
+        category: 'tops',
+        price: 65,
+        image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
+        sizes: ['S', 'M', 'L', 'XL'],
+        stock: { S: 5, M: 8, L: 6, XL: 4 },
+        fabric: '320 GSM combed organic cotton jersey',
+        fit: 'Boxy cropped fit, dropped shoulder',
+        care: 'Machine wash cold inside out, hang dry'
+      },
+      {
+        id: 'amr-002',
+        name: 'Double-Knee Utility Pant',
+        category: 'bottoms',
+        price: 145,
+        image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80',
+        sizes: ['S', 'M', 'L', 'XL'],
+        stock: { S: 3, M: 6, L: 5, XL: 3 },
+        fabric: '14 oz garment-dyed cotton canvas',
+        fit: 'Relaxed straight leg with articulated knee panels',
+        care: 'Cold gentle wash separately, line dry'
+      },
+      {
+        id: 'amr-003',
+        name: 'Loopback Zip Hoodie',
+        category: 'tops',
+        price: 135,
+        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80',
+        sizes: ['S', 'M', 'L', 'XL'],
+        stock: { S: 4, M: 7, L: 6, XL: 3 },
+        fabric: '460 GSM brushed French terry',
+        fit: 'Structured boxy cut with double-lined hood',
+        care: 'Wash cold on gentle cycle, dry flat'
+      },
+      {
+        id: 'amr-004',
+        name: 'Brushed Twill 6-Panel Cap',
+        category: 'headwear',
+        price: 48,
+        image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=80',
+        sizes: ['OS'],
+        stock: { OS: 12 },
+        fabric: 'Heavyweight brushed cotton twill',
+        fit: 'Unstructured low-profile crown, strapback',
+        care: 'Spot clean with damp cloth'
+      }
+    ];
+
+    const BAG_STORAGE_KEY = 'amr_bag_v1';
+
+    let products = [...FALLBACK_PRODUCTS];
+    let activeCategory = 'all';
+    let selectedDetailSize = null;
+    let bag = loadBag();
+
+    function loadBag() {
+      try {
+        const raw = localStorage.getItem(BAG_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveBag() {
+      try {
+        localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(bag));
+      } catch (_) {}
+      renderBag();
+    }
+
+    function formatMoney(amount) {
+      return '$' + Number(amount || 0).toFixed(2);
+    }
+
+    function getStockForSize(product, size) {
+      if (!product || !product.stock) return 10;
+      if (typeof product.stock === 'object') {
+        return Number(product.stock[size] ?? 0);
+      }
+      return Number(product.stock) || 0;
+    }
+
+    function renderCategoryFilters() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isSelected = btn.dataset.category === activeCategory;
+        btn.className = isSelected
+          ? 'filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-ink bg-ink text-paper transition-colors'
+          : 'filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors';
+      });
+    }
+
+    function renderProducts() {
+      renderCategoryFilters();
+      const grid = document.getElementById('productGrid');
+      const filtered = activeCategory === 'all'
+        ? products
+        : products.filter(p => String(p.category || '').toLowerCase() === activeCategory);
+
+      grid.innerHTML = filtered.map(item => `
+        <article
+          onclick="openProductPage('${item.id}')"
+          class="group cursor-pointer bg-surface border border-line flex flex-col justify-between"
+        >
+          <div class="aspect-[4/5] w-full overflow-hidden bg-paper border-b border-line">
+            <img
+              src="${item.image}"
+              alt="${item.name}"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="p-4 flex items-baseline justify-between gap-2">
+            <h3 class="text-sm font-medium uppercase tracking-tight">${item.name}</h3>
+            <span class="text-sm font-display font-medium">${formatMoney(item.price)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openProductPage(productId, updateHash = true) {
+      const product = products.find(p => p.id === productId);
+      if (!product) {
+        showStorefront();
+        return;
+      }
+
+      const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : ['S', 'M', 'L', 'XL'];
+      selectedDetailSize = sizes.find(sz => getStockForSize(product, sz) > 0) || sizes[0];
+
+      document.getElementById('storefrontView').classList.add('hidden');
+      document.getElementById('productPageView').classList.remove('hidden');
+
+      renderProductDetail(product, sizes);
+
+      if (updateHash) {
+        window.location.hash = '#/product/' + encodeURIComponent(product.id);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderProductDetail(product, sizes) {
+      const container = document.getElementById('productDetailContent');
+      const currentQty = getStockForSize(product, selectedDetailSize);
+      const outOfStock = currentQty <= 0;
+
+      container.innerHTML = `
+        <div class="bg-surface border border-line overflow-hidden">
+          <img src="${product.image}" alt="${product.name}" class="w-full aspect-[4/5] object-cover" />
+        </div>
+
+        <div class="space-y-6">
+          <div class="border-b border-line pb-5">
+            <h1 class="text-3xl font-semibold uppercase tracking-tight">${product.name}</h1>
+            <p class="mt-2 font-display text-xl font-medium">${formatMoney(product.price)}</p>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-widest text-muted mb-3">Size</p>
+            <div class="flex flex-wrap gap-2">
+              ${sizes.map(sz => {
+                const stockLeft = getStockForSize(product, sz);
+                const active = sz === selectedDetailSize;
+                const disabled = stockLeft <= 0;
+                return `
+                  <button
+                    type="button"
+                    ${disabled ? 'disabled' : ''}
+                    onclick="selectDetailSize('${product.id}', '${sz}')"
+                    class="px-4 py-2.5 text-xs uppercase tracking-widest border transition-colors ${
+                      disabled
+                        ? 'border-line bg-paper text-muted opacity-50 cursor-not-allowed'
+                        : active
+                          ? 'border-ink bg-ink text-paper'
+                          : 'border-line bg-surface text-ink hover:border-ink'
+                    }"
+                  >
+                    ${sz}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            ${outOfStock ? 'disabled' : ''}
+            onclick="addToBag('${product.id}', selectedDetailSize)"
+            class="w-full py-3.5 text-xs uppercase tracking-widest font-medium transition-colors ${
+              outOfStock
+                ? 'bg-neutral-300 text-neutral-600 cursor-not-allowed'
+                : 'bg-ink text-paper hover:bg-neutral-800'
+            }"
+          >
+            ${outOfStock ? 'Sold Out' : 'Add to Bag'}
+          </button>
+
+          <dl class="border-t border-line pt-5 space-y-3 text-sm">
+            ${product.fabric ? `<div class="flex justify-between gap-4"><dt class="text-xs uppercase tracking-widest text-muted">Fabric</dt><dd class="text-right">${product.fabric}</dd></div>` : ''}
+            ${product.fit ? `<div class="flex justify-between gap-4"><dt class="text-xs uppercase tracking-widest text-muted">Fit</dt><dd class="text-right">${product.fit}</dd></div>` : ''}
+            ${product.care ? `<div class="flex justify-between gap-4"><dt class="text-xs uppercase tracking-widest text-muted">Care</dt><dd class="text-right">${product.care}</dd></div>` : ''}
+          </dl>
+        </div>
+      `;
+    }
+
+    function selectDetailSize(productId, size) {
+      selectedDetailSize = size;
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : ['S', 'M', 'L', 'XL'];
+      renderProductDetail(product, sizes);
+    }
+
+    function showStorefront(sectionId = null) {
+      document.getElementById('productPageView').classList.add('hidden');
+      document.getElementById('storefrontView').classList.remove('hidden');
+      if (sectionId) {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function navigateHome(event, sectionId = null) {
+      if (event) event.preventDefault();
+      if (window.location.hash && window.location.hash.startsWith('#/product/')) {
+        history.pushState(null, '', sectionId ? '#' + sectionId : '#top');
+      }
+      showStorefront(sectionId);
+    }
+
+    function copyCurrentViewLink() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+    }
+
+    function addToBag(productId, size) {
+      const product = products.find(p => p.id === productId);
+      if (!product || !size) return;
+
+      const maxStock = getStockForSize(product, size);
+      const existing = bag.find(item => item.id === product.id && item.size === size);
+
+      if (existing) {
+        if (maxStock > 0 && existing.qty >= maxStock) return;
+        existing.qty += 1;
+      } else {
+        if (maxStock <= 0) return;
+        bag.push({
+          id: product.id,
+          name: product.name,
+          price: Number(product.price) || 0,
+          image: product.image,
+          size,
+          qty: 1
+        });
+      }
+
+      saveBag();
+      openBag();
+    }
+
+    function updateBagQty(index, delta) {
+      const item = bag[index];
+      if (!item) return;
+      const product = products.find(p => p.id === item.id);
+      const maxStock = product ? getStockForSize(product, item.size) : 99;
+      const nextQty = item.qty + delta;
+
+      if (nextQty <= 0) {
+        bag.splice(index, 1);
+      } else if (delta > 0 && maxStock > 0 && nextQty > maxStock) {
+        return;
+      } else {
+        item.qty = nextQty;
+      }
+      saveBag();
+    }
+
+    function renderBag() {
+      const countEl = document.getElementById('bagCount');
+      const container = document.getElementById('bagItemsContainer');
+      const subtotalEl = document.getElementById('bagSubtotal');
+
+      const totalQty = bag.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      countEl.textContent = String(totalQty);
+      subtotalEl.textContent = formatMoney(subtotal);
+
+      if (bag.length === 0) {
+        container.innerHTML = `<p class="text-sm text-muted">Your bag is empty.</p>`;
+        return;
+      }
+
+      container.innerHTML = bag.map((item, idx) => `
+        <div class="flex gap-4 pb-4 border-b border-line">
+          <img src="${item.image}" alt="${item.name}" class="w-20 h-24 object-cover bg-paper border border-line shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm font-medium uppercase truncate">${item.name}</p>
+              <span class="text-sm font-display">${formatMoney(item.price * item.qty)}</span>
+            </div>
+            <p class="text-xs uppercase tracking-widest text-muted mt-1">Size: ${item.size}</p>
+            <div class="flex items-center gap-2 mt-3">
+              <button type="button" onclick="updateBagQty(${idx}, -1)" class="w-7 h-7 text-xs border border-line hover:border-ink">-</button>
+              <span class="text-xs font-medium px-1">${item.qty}</span>
+              <button type="button" onclick="updateBagQty(${idx}, 1)" class="w-7 h-7 text-xs border border-line hover:border-ink">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openBag() {
+      document.getElementById('bagDrawer').classList.remove('hidden');
+    }
+
+    function closeBag() {
+      document.getElementById('bagDrawer').classList.add('hidden');
+    }
+
+    async function fetchSheetProducts() {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + '?action=products');
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.products) && data.products.length > 0) {
+          products = data.products;
+          renderProducts();
+          handleRouteFromHash(false);
+        }
+      } catch (_) {}
+    }
+
+    function handleRouteFromHash(scroll = true) {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#/product/')) {
+        const id = decodeURIComponent(hash.replace('#/product/', '').trim());
+        const product = products.find(p => p.id === id);
+        if (product) {
+          const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : ['S', 'M', 'L', 'XL'];
+          selectedDetailSize = sizes.find(sz => getStockForSize(product, sz) > 0) || sizes[0];
+          document.getElementById('storefrontView').classList.add('hidden');
+          document.getElementById('productPageView').classList.remove('hidden');
+          renderProductDetail(product, sizes);
+          if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+      }
+      showStorefront();
+    }
+
+    document.getElementById('categoryFilters').addEventListener('click', e => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      renderProducts();
+    });
+
+    document.getElementById('openBagBtn').addEventListener('click', openBag);
+    document.getElementById('closeBagBtn').addEventListener('click', closeBag);
+    document.getElementById('bagBackdrop').addEventListener('click', closeBag);
+
+    document.getElementById('checkoutForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const msgEl = document.getElementById('checkoutMessage');
+      if (bag.length === 0) {
+        msgEl.textContent = 'Your bag is empty.';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const customerName = document.getElementById('customerName').value.trim();
+      const customerEmail = document.getElementById('customerEmail').value.trim();
+      const subtotal = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const localOrderId = 'AMR-' + Math.floor(100000 + Math.random() * 900000);
+
+      let confirmedOrderId = localOrderId;
+
+      if (APPS_SCRIPT_URL) {
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'order',
+              customerName,
+              customerEmail,
+              items: bag,
+              subtotal
+            })
+          });
+          const data = await res.json();
+          if (data && data.orderId) {
+            confirmedOrderId = data.orderId;
+          }
+        } catch (_) {}
+      }
+
+      bag = [];
+      saveBag();
+      document.getElementById('checkoutForm').reset();
+      msgEl.textContent = 'Order confirmed: ' + confirmedOrderId;
+      msgEl.classList.remove('hidden');
+    });
+
+    document.getElementById('joinForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const emailInput = document.getElementById('joinEmail');
+      const statusEl = document.getElementById('joinStatus');
+      const email = emailInput.value.trim();
+      if (!email) return;
+
+      if (APPS_SCRIPT_URL) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'subscribe',
+              email,
+              source: 'join_section'
+            })
+          });
+        } catch (_) {}
+      }
+
+      emailInput.value = '';
+      statusEl.textContent = 'Subscribed.';
+      statusEl.classList.remove('hidden');
+    });
+
+    window.addEventListener('hashchange', () => handleRouteFromHash(true));
+
+    document.getElementById('yearSpan').textContent = String(new Date().getFullYear());
+    renderProducts();
+    renderBag();
+    handleRouteFromHash(false);
+    fetchSheetProducts();
+  </script>
+</body>
+</html>
