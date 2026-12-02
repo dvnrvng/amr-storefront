@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMR</title>
-  <link rel="icon" type="image/jpeg" href="logo-a.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,133 +30,184 @@
   <style>
     html { scroll-behavior: smooth; }
     body {
-      background-color: #F7F6F2;
+      background-color: #111111;
       color: #111111;
       font-family: 'Inter', sans-serif;
+      position: relative;
+      min-height: 100vh;
     }
     h1, h2, h3, h4, .font-display, button {
       font-family: 'Space Grotesk', sans-serif;
     }
+    .bg-media-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-skate-gif {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      filter: contrast(1.1) saturate(0.85);
+    }
+    .tv-static-overlay {
+      position: absolute;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      opacity: 0.22;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 0),
+                        radial-gradient(rgba(0, 0, 0, 0.7) 1px, transparent 0);
+      background-size: 4px 4px;
+      background-position: 0 0, 2px 2px;
+      animation: tvStaticShift 0.14s steps(2) infinite;
+      mix-blend-mode: overlay;
+    }
+    @keyframes tvStaticShift {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2%, 1.5%); }
+      50% { transform: translate(2%, -1.5%); }
+      75% { transform: translate(-1.5%, -2%); }
+      100% { transform: translate(1.5%, 2%); }
+    }
+    .site-shell {
+      position: relative;
+      z-index: 1;
+    }
     .drawer-backdrop {
-      background-color: rgba(17, 17, 17, 0.45);
+      background-color: rgba(17, 17, 17, 0.55);
       backdrop-filter: blur(2px);
     }
   </style>
 </head>
 <body class="antialiased selection:bg-ink selection:text-paper">
 
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-line">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-8">
-        <a href="#top" onclick="navigateHome(event)" class="flex items-center gap-2.5 text-ink">
-          <img src="logo-a.jpg" alt="AMR" class="w-8 h-8 object-contain bg-black" />
-          <span class="font-display font-bold tracking-tight text-lg uppercase">AMR</span>
-        </a>
-        <nav class="hidden md:flex items-center gap-6 text-xs uppercase tracking-widest text-muted">
-          <a href="#shop" onclick="navigateHome(event, 'shop')" class="hover:text-ink transition-colors">Shop</a>
-          <a href="#fw26" onclick="navigateHome(event, 'fw26')" class="hover:text-ink transition-colors">FW26</a>
-          <a href="#join" onclick="navigateHome(event, 'join')" class="hover:text-ink transition-colors">Join Us</a>
-        </nav>
+  <!-- Looping Skate GIF + TV Static Background -->
+  <div class="bg-media-layer" aria-hidden="true">
+    <img
+      id="skateBgGif"
+      src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif"
+      alt=""
+      class="bg-skate-gif"
+    />
+    <div class="tv-static-overlay"></div>
+  </div>
+
+  <div class="site-shell">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur border-b border-line">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+          <a href="#top" onclick="navigateHome(event)" class="text-ink">
+            <span class="font-display font-bold tracking-tight text-lg uppercase">AMR</span>
+          </a>
+          <nav class="hidden md:flex items-center gap-6 text-xs uppercase tracking-widest text-muted">
+            <a href="#shop" onclick="navigateHome(event, 'shop')" class="hover:text-ink transition-colors">Shop</a>
+            <a href="#fw26" onclick="navigateHome(event, 'fw26')" class="hover:text-ink transition-colors">FW26</a>
+            <a href="#join" onclick="navigateHome(event, 'join')" class="hover:text-ink transition-colors">Join Us</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="copyLinkBtn" type="button" onclick="copyCurrentViewLink()" class="hidden sm:inline-flex items-center px-3 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
+            Copy Link
+          </button>
+          <button id="openBagBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest font-medium bg-ink text-paper hover:bg-neutral-800 transition-colors">
+            <span>Bag</span>
+            <span id="bagCount" class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 text-[11px] bg-paper text-ink rounded-full">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Storefront View -->
+      <div id="storefrontView">
+        <!-- Shop Section (First on Front Page) -->
+        <section id="shop" class="pt-10 pb-16 border-b border-line">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight uppercase bg-paper/90 px-3 py-1.5 border border-line">Shop</h1>
+
+            <div class="flex flex-wrap items-center gap-2" id="categoryFilters">
+              <button data-category="all" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-ink bg-ink text-paper transition-colors">All</button>
+              <button data-category="tops" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Tops</button>
+              <button data-category="bottoms" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Bottoms</button>
+              <button data-category="headwear" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Headwear</button>
+            </div>
+          </div>
+
+          <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- FW26 Lookbook Section -->
+        <section id="fw26" class="py-16 border-b border-line">
+          <div class="mb-8">
+            <h2 class="inline-block text-2xl sm:text-3xl font-semibold tracking-tight uppercase bg-paper/90 px-3 py-1.5 border border-line">FW26</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-surface border border-line overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Heavyweight Tee" class="w-full aspect-[4/5] object-cover" />
+            </div>
+            <div class="bg-surface border border-line overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Utility Bottoms" class="w-full aspect-[4/5] object-cover" />
+            </div>
+            <div class="bg-surface border border-line overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Zip Hoodie" class="w-full aspect-[4/5] object-cover" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Join Us Section -->
+        <section id="join" class="py-16">
+          <div class="max-w-xl bg-paper/95 border border-line p-6">
+            <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight uppercase mb-4">Join Us</h2>
+            <form id="joinForm" class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="joinEmail"
+                type="email"
+                required
+                placeholder="Email address"
+                class="flex-1 px-4 py-3 text-sm bg-surface border border-line text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+              />
+              <button type="submit" class="px-6 py-3 text-xs uppercase tracking-widest font-medium bg-ink text-paper hover:bg-neutral-800 transition-colors">
+                Join Us
+              </button>
+            </form>
+            <p id="joinStatus" class="mt-3 text-xs text-muted hidden"></p>
+          </div>
+        </section>
       </div>
 
-      <div class="flex items-center gap-3">
-        <button id="copyLinkBtn" type="button" onclick="copyCurrentViewLink()" class="hidden sm:inline-flex items-center px-3 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
-          Copy Link
-        </button>
-        <button id="openBagBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest font-medium bg-ink text-paper hover:bg-neutral-800 transition-colors">
-          <span>Bag</span>
-          <span id="bagCount" class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 text-[11px] bg-paper text-ink rounded-full">0</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-    <!-- Storefront View -->
-    <div id="storefrontView">
-      <!-- Shop Section (First on Front Page) -->
-      <section id="shop" class="pt-10 pb-16 border-b border-line">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-          <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight uppercase">Shop</h1>
-
-          <div class="flex flex-wrap items-center gap-2" id="categoryFilters">
-            <button data-category="all" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-ink bg-ink text-paper transition-colors">All</button>
-            <button data-category="tops" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Tops</button>
-            <button data-category="bottoms" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Bottoms</button>
-            <button data-category="headwear" class="filter-btn px-3.5 py-2 text-xs uppercase tracking-widest border border-line bg-surface text-ink hover:border-ink transition-colors">Headwear</button>
-          </div>
+      <!-- Individual Product Page View -->
+      <section id="productPageView" class="hidden py-10">
+        <div class="flex items-center justify-between gap-4 mb-8">
+          <button type="button" onclick="navigateHome(event, 'shop')" class="px-4 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
+            Back to Shop
+          </button>
+          <button type="button" onclick="copyCurrentViewLink()" class="px-4 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
+            Copy Product Link
+          </button>
         </div>
 
-        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        <div id="productDetailContent" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start bg-paper/95 border border-line p-6 sm:p-8"></div>
       </section>
+    </main>
 
-      <!-- FW26 Lookbook Section -->
-      <section id="fw26" class="py-16 border-b border-line">
-        <div class="mb-8">
-          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight uppercase">FW26</h2>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="bg-surface border border-line overflow-hidden">
-            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Heavyweight Tee" class="w-full aspect-[4/5] object-cover" />
-          </div>
-          <div class="bg-surface border border-line overflow-hidden">
-            <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Utility Bottoms" class="w-full aspect-[4/5] object-cover" />
-          </div>
-          <div class="bg-surface border border-line overflow-hidden">
-            <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80" alt="AMR FW26 Zip Hoodie" class="w-full aspect-[4/5] object-cover" />
-          </div>
-        </div>
-      </section>
-
-      <!-- Join Us Section -->
-      <section id="join" class="py-16">
-        <div class="max-w-xl">
-          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight uppercase mb-4">Join Us</h2>
-          <form id="joinForm" class="flex flex-col sm:flex-row gap-3">
-            <input
-              id="joinEmail"
-              type="email"
-              required
-              placeholder="Email address"
-              class="flex-1 px-4 py-3 text-sm bg-surface border border-line text-ink placeholder:text-muted focus:outline-none focus:border-ink"
-            />
-            <button type="submit" class="px-6 py-3 text-xs uppercase tracking-widest font-medium bg-ink text-paper hover:bg-neutral-800 transition-colors">
-              Join Us
-            </button>
-          </form>
-          <p id="joinStatus" class="mt-3 text-xs text-muted hidden"></p>
-        </div>
-      </section>
-    </div>
-
-    <!-- Individual Product Page View -->
-    <section id="productPageView" class="hidden py-10">
-      <div class="flex items-center justify-between gap-4 mb-8">
-        <button type="button" onclick="navigateHome(event, 'shop')" class="px-4 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
-          Back to Shop
-        </button>
-        <button type="button" onclick="copyCurrentViewLink()" class="px-4 py-2 text-xs uppercase tracking-widest border border-line bg-surface hover:border-ink transition-colors">
-          Copy Product Link
-        </button>
-      </div>
-
-      <div id="productDetailContent" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start"></div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="border-t border-line bg-paper">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5">
-        <img src="logo-a.jpg" alt="AMR" class="w-6 h-6 object-contain bg-black" />
+    <!-- Footer -->
+    <footer class="border-t border-line bg-paper/90 backdrop-blur">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <span class="font-display font-semibold text-xs uppercase tracking-widest">AMR</span>
+        <p class="text-xs text-muted">&copy; <span id="yearSpan"></span> AMR</p>
       </div>
-      <p class="text-xs text-muted">&copy; <span id="yearSpan"></span> AMR</p>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <!-- Slide-Over Bag Drawer -->
   <div id="bagDrawer" class="fixed inset-0 z-50 hidden">
